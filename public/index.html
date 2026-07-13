@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Boutique IA</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; padding: 40px; margin: 0; }
+        .container { max-width: 600px; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin: 0 auto; }
+        h1 { color: #333; font-size: 24px; margin-bottom: 20px; }
+        input[type="text"], input[type="password"] { width: 100%; padding: 12px; margin: 10px 0 20px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        button { background: #007bff; color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; }
+        button:hover { background: #0056b3; }
+        .section { border-bottom: 1px solid #eee; margin-bottom: 25px; padding-bottom: 20px; }
+        #status { margin-top: 15px; font-weight: bold; color: #28a745; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="section">
+        <h2>1. Connexion à Squareup</h2>
+        <p><small>Entre ton "Access Token" personnel Square (Sandbox ou Production)</small></p>
+        <input type="password" id="squareToken" placeholder="EAAAl... Ton Token Square">
+        <button onclick="connectSquare()">Lier ma boutique</button>
+    </div>
+
+    <div class="section">
+        <h2>2. Générer un produit via IA</h2>
+        <input type="text" id="productUrl" placeholder="Colle le lien du produit ici (Amazon, AliExpress...)" />
+        <button onclick="generateProduct()">✨ Importer & Générer</button>
+    </div>
+
+    <div id="status"></div>
+</div>
+
+<script>
+    async function connectSquare() {
+        const token = document.getElementById('squareToken').value;
+        const statusDiv = document.getElementById('status');
+
+        const res = await fetch('/api/connect-square', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token })
+        });
+        const data = await res.json();
+        statusDiv.innerText = data.message || data.error;
+    }
+
+    async function generateProduct() {
+        const productUrl = document.getElementById('productUrl').value;
+        const statusDiv = document.getElementById('status');
+        statusDiv.innerText = "Analyse du produit et création sur Squareup en cours...";
+
+        const res = await fetch('/api/generate-product', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ productUrl })
+        });
+        const data = await res.json();
+        
+        if(data.success) {
+            statusDiv.innerText = `🎉 Succès ! Produit "${data.item.itemData.name}" ajouté à Squareup.`;
+        } else {
+            statusDiv.innerText = `❌ Erreur: ${data.error}`;
+        }
+    }
+</script>
+
+</body>
+</html>
