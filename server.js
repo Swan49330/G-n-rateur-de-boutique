@@ -82,10 +82,16 @@ app.post('/api/generate-product', async (req, res) => {
 
         res.json({ success: true, item: response.result.catalogObject });
 
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Erreur lors de la génération', details: error.message });
+        } catch (error) {
+        console.error("Erreur détaillée :", error);
+        // Si c'est une erreur de l'API Square
+        if (error.errors) {
+            return res.status(500).json({ error: `Erreur Square: ${error.errors[0].detail}` });
+        }
+        // Si c'est une autre erreur (OpenAI, syntaxe, etc.)
+        res.status(500).json({ error: `Détail de l'erreur: ${error.message}` });
     }
+
 });
 
 app.listen(3000, () => console.log('Serveur lancé sur http://localhost:3000'));
